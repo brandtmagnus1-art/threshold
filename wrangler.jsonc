@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "threshold",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-10-01",
+  // global_fetch_strictly_public: required to fetch OAuth Client ID Metadata Documents safely.
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "observability": { "enabled": true },
+  // Database and KV namespace are created for you on first deploy.
+  "d1_databases": [{ "binding": "DB", "database_name": "threshold","database_id": "51f7d8fe-af2b-43c6-92fa-21765367f4ca" }],
+  "kv_namespaces": [{ "binding": "OAUTH_KV","id": "b531c18fdbcc45baa73eafc1f2494042" }],
+  // Refresh recent days, backfill history, and decode FIT files in small steps.
+  "triggers": { "crons": ["*/10 * * * *"] },
+  // Keep settings you change in the dashboard (TIMEZONE, PLAN, ...) when a new version deploys.
+  "keep_vars": true,
+  // The Deploy to Cloudflare button asks for these when you deploy.
+  "secrets": { "required": ["GARMIN_API_KEY", "ACCESS_KEY"] }
+}

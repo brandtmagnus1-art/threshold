@@ -70,7 +70,8 @@ export function registerMapTools(server: McpServer): void {
         if (hit) {
           raw = await hit.text();
         } else {
-          let res: Response | undefined;
+          let got: string | undefined;
+          let note = "";
           let lastStatus = 0;
           for (const endpoint of ENDPOINTS) {
             try {
@@ -80,22 +81,30 @@ export function registerMapTools(server: McpServer): void {
                 body: `data=${encodeURIComponent(overpassQuery(south, west, north, east))}`,
               });
               if (r.ok) {
-                res = r;
-                break;
+                const body = await r.text();
+                if (body.startsWith("{")) {
+                  got = body;
+                  break;
+                }
+                note = body.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 120);
+                lastStatus = -1;
+              } else {
+                lastStatus = r.status;
               }
-              lastStatus = r.status;
             } catch {
               lastStatus = 0;
             }
           }
-          if (!res) {
+          if (got === undefined) {
             throw new UserError(
               lastStatus === 429 || lastStatus === 504 || lastStatus === 0
                 ? "The map servers (Overpass) are busy or unreachable right now. Try again in a minute."
-                : `The map servers answered with status ${lastStatus}.`,
+                : lastStatus === -1
+                  ? `The map servers returned an unexpected answer${note ? `: ${note}` : ""}.`
+                  : `The map servers answered with status ${lastStatus}.`,
             );
           }
-          raw = await res.text();
+          raw = got;
           if (raw.length > MAX_CHARS) throw new UserError("This area has too much detail for one call. Use a smaller box.");
           if (!raw.startsWith("{")) throw new UserError("The map server returned an unexpected answer. Try again later.");
           if (cache) {

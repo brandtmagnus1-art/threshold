@@ -13,6 +13,9 @@ const ENDPOINTS = [
   "https://overpass-api.de/api/interpreter",
   "https://overpass.private.coffee/api/interpreter",
   "https://overpass.kumi.systems/api/interpreter",
+  "https://lz4.overpass-api.de/api/interpreter",
+  "https://z.overpass-api.de/api/interpreter",
+  "https://overpass.openstreetmap.fr/api/interpreter",
 ];
 const MAX_LAT = 0.03; // about 3.3 km
 const MAX_LON = 0.05; // about 3.3 km at 55 degrees north

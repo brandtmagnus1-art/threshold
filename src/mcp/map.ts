@@ -86,7 +86,8 @@ export function registerMapTools(server: McpServer): void {
                   got = body;
                   break;
                 }
-                note = body.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 120);
+                const rm = /<remark>([^<]*)/.exec(body);
+                note = (rm ? rm[1] : body.replace(/<[^>]*>/g, " ")).replace(/\s+/g, " ").trim().slice(-160);
                 lastStatus = -1;
               } else {
                 lastStatus = r.status;

@@ -76,6 +76,7 @@ export function registerMapTools(server: McpServer): void {
           let got: string | undefined;
           let note = "";
           let lastStatus = 0;
+          const trace: string[] = [];
           const t0 = Date.now();
           for (const endpoint of ENDPOINTS) {
             if (Date.now() - t0 > 28_000) break;
@@ -93,22 +94,25 @@ export function registerMapTools(server: McpServer): void {
                   break;
                 }
                 const rm = /<remark>([^<]*)/.exec(body);
+                trace.push(`${new URL(endpoint).hostname}:text`);
                 note = (rm ? rm[1] : body.replace(/<[^>]*>/g, " ")).replace(/\s+/g, " ").trim().slice(-160);
                 lastStatus = -1;
               } else {
                 lastStatus = r.status;
+                trace.push(`${new URL(endpoint).hostname}:${r.status}`);
               }
             } catch {
               lastStatus = 0;
+              trace.push(`${new URL(endpoint).hostname}:err`);
             }
           }
           if (got === undefined) {
             throw new UserError(
-              lastStatus === 429 || lastStatus === 504 || lastStatus === 0
+              (lastStatus === 429 || lastStatus === 504 || lastStatus === 0
                 ? "The map servers (Overpass) are busy or unreachable right now. Try again in a minute."
                 : lastStatus === -1
                   ? `The map servers returned an unexpected answer${note ? `: ${note}` : ""}.`
-                  : `The map servers answered with status ${lastStatus}.`,
+                  : `The map servers answered with status ${lastStatus}.`) + ` [${trace.join(", ")}]`,
             );
           }
           raw = got;

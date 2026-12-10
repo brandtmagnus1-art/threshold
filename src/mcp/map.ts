@@ -76,10 +76,13 @@ export function registerMapTools(server: McpServer): void {
           let got: string | undefined;
           let note = "";
           let lastStatus = 0;
+          const t0 = Date.now();
           for (const endpoint of ENDPOINTS) {
+            if (Date.now() - t0 > 28_000) break;
             try {
               const r = await fetch(endpoint, {
                 method: "POST",
+                signal: AbortSignal.timeout(Math.min(9_000, Math.max(3_000, 33_000 - (Date.now() - t0)))),
                 headers: { "Content-Type": "application/x-www-form-urlencoded", "User-Agent": `Threshold-map/1.0 (${REPO_URL})`, Accept: "application/json" },
                 body: `data=${encodeURIComponent(overpassQuery(south, west, north, east))}`,
               });

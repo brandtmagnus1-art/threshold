@@ -13,6 +13,7 @@ import type { GarminClientOptions } from "../garmin/client";
 import { isValidTimeZone, todayIn } from "../util/dates";
 import { registerView } from "../view/tool";
 import { registerCoachTools } from "./coach";
+import { registerMapTools } from "./map";
 import { registerPrompts } from "./prompts";
 import { registerTools } from "./tools";
 
@@ -41,6 +42,7 @@ export function buildServer(env: Env, instructionsText: string | undefined, orig
   );
   registerTools(server, { env, garminOptions });
   registerCoachTools(server, { env, garminOptions });
+  registerMapTools(server);
   registerView(server, { env, garminOptions }, origin);
   registerPrompts(server);
   return server;

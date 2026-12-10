@@ -128,6 +128,7 @@ describe("MCP over a bearer access key", () => {
         "get_health_data",
         "get_profile",
         "list_activities",
+        "map_data",
         "load_forecast",
         "metric_trend",
         "personal_records",
@@ -498,7 +499,7 @@ describe("OAuth for Claude and ChatGPT", () => {
 
     const list = await rpc("tools/list", {}, tokens.access_token);
     expect(list.status).toBe(200);
-    expect(list.body.result.tools.length).toBe(23);
+    expect(list.body.result.tools.length).toBe(24);
 
     // Rotating the access key revokes every OAuth token issued before.
     const rotated = { ...env, ACCESS_KEY: "a-brand-new-access-key-987654" };

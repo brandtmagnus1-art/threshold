@@ -9,7 +9,11 @@ import { z } from "zod";
 import { fail, UserError } from "./format";
 import { REPO_URL } from "../env";
 
-const ENDPOINT = "https://overpass-api.de/api/interpreter";
+const ENDPOINTS = [
+  "https://overpass-api.de/api/interpreter",
+  "https://overpass.private.coffee/api/interpreter",
+  "https://overpass.kumi.systems/api/interpreter",
+];
 const MAX_LAT = 0.03; // about 3.3 km
 const MAX_LON = 0.05; // about 3.3 km at 55 degrees north
 const MAX_CHARS = 900_000;
@@ -66,16 +70,29 @@ export function registerMapTools(server: McpServer): void {
         if (hit) {
           raw = await hit.text();
         } else {
-          const res = await fetch(ENDPOINT, {
-            method: "POST",
-            headers: { "Content-Type": "application/x-www-form-urlencoded", "User-Agent": `Threshold-map/1.0 (${REPO_URL})`, Accept: "application/json" },
-            body: `data=${encodeURIComponent(overpassQuery(south, west, north, east))}`,
-          });
-          if (!res.ok) {
+          let res: Response | undefined;
+          let lastStatus = 0;
+          for (const endpoint of ENDPOINTS) {
+            try {
+              const r = await fetch(endpoint, {
+                method: "POST",
+                headers: { "Content-Type": "application/x-www-form-urlencoded", "User-Agent": `Threshold-map/1.0 (${REPO_URL})`, Accept: "application/json" },
+                body: `data=${encodeURIComponent(overpassQuery(south, west, north, east))}`,
+              });
+              if (r.ok) {
+                res = r;
+                break;
+              }
+              lastStatus = r.status;
+            } catch {
+              lastStatus = 0;
+            }
+          }
+          if (!res) {
             throw new UserError(
-              res.status === 429 || res.status === 504
-                ? "The map server (Overpass) is busy right now. Try again in a minute."
-                : `The map server answered with status ${res.status}.`,
+              lastStatus === 429 || lastStatus === 504 || lastStatus === 0
+                ? "The map servers (Overpass) are busy or unreachable right now. Try again in a minute."
+                : `The map servers answered with status ${lastStatus}.`,
             );
           }
           raw = await res.text();
